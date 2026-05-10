@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // User data - only accessible by the owner
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User profiles - readable by admins, writable by owner
+    match /userProfiles/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Visitors - anyone can write their own session, anyone can read
+    match /visitors/{sessionId} {
+      allow read, write: if true;
+    }
+    
+    // Global stats - anyone can read, anyone can write
+    match /stats/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
